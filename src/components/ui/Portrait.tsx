@@ -2,17 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { photoBlurDataURL } from "@/data/photo-blur";
+// import estático: URL com hash (cache "immutable") e miniatura borrada gerada no build
+import photo from "../../../public/foto.jpg";
 
 /**
  * Retrato do hero com carregamento progressivo: mostra a miniatura borrada
  * com um brilho de skeleton por cima e, quando a foto chega, o brilho some.
- *
- * Se trocar a foto em /public, gere de novo a miniatura (src/data/photo-blur.ts):
- *   node -e "require('sharp')('public/foto.jpg').resize(9,12,{fit:'cover',position:'top'})
- *     .jpeg({quality:60}).toBuffer().then(b=>console.log('data:image/jpeg;base64,'+b.toString('base64')))"
+ * Para trocar a foto, substitua public/foto.jpg — o resto é automático.
  */
-export function Portrait({ src, alt }: { src: string; alt: string }) {
+export function Portrait({ alt }: { alt: string }) {
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -25,12 +23,11 @@ export function Portrait({ src, alt }: { src: string; alt: string }) {
     <>
       <Image
         ref={imgRef}
-        src={src}
+        src={photo}
         alt={alt}
         fill
         preload
         placeholder="blur"
-        blurDataURL={photoBlurDataURL}
         sizes="(min-width: 768px) 384px, 90vw"
         onLoad={() => setLoaded(true)}
         className="object-cover object-top contrast-[1.05] saturate-[0.85]"

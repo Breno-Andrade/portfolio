@@ -70,7 +70,7 @@ export function Hero() {
 
           <div className="chart-corners relative border border-accent-soft bg-surface p-2.5">
             <div className="relative aspect-[3/4] overflow-hidden">
-              <Portrait src={profile.photo} alt={`Retrato de ${profile.name}`} />
+              <Portrait alt={`Retrato de ${profile.name}`} />
               {/* leve banho de azul-marinho para integrar a foto à paleta */}
               <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent mix-blend-multiply" />
             </div>
