@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+/* Direção visual: carta náutica / diário de bordo */
+:root {
+  --background: #0b1620; /* mar noturno */
+  --surface: #102030; /* mar raso */
+  --foreground: #e8dfcc; /* marfim */
+  --muted: #bcb5a5;
+  --border: rgb(232 223 204 / 0.12);
+  --accent: #b08d57; /* latão */
+  --accent-soft: rgb(176 141 87 / 0.35);
+  --accent-foreground: #0b1620;
+  --blood: #8c2f2a;
+  --sunset: #e8823a; /* pôr do sol: ação, vida e destaque */
+  --sunset-soft: rgb(232 130 58 / 0.35);
+  --header-h: 4rem;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-blood: var(--blood);
+  --color-sunset: var(--sunset);
+  --color-sunset-soft: var(--sunset-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--sunset);
+  color: var(--accent-foreground);
+}
+
+/* fundo fixo: brilho do mar, independente do scroll */
+.sea-glow {
+  background: radial-gradient(ellipse 80% 60% at 75% 0%, var(--surface), transparent 70%);
+}
+
+/* grade de carta náutica */
+.chart-grid {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 90% 70% at 60% 15%, #000 30%, transparent 80%);
+}
+
+/* rótulo pequeno em mono */
+.label-mono {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* régua de escala náutica: filete duplo com marcações */
+.scale-rule {
+  height: 7px;
+  background:
+    linear-gradient(var(--accent-soft), var(--accent-soft)) top / 100% 1px no-repeat,
+    linear-gradient(var(--accent-soft), var(--accent-soft)) bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--accent-soft) 0 1px, transparent 1px 24px);
+}
+
+/* cantos de carta antiga */
+.chart-corners {
+  position: relative;
+}
+
+.chart-corners::before,
+.chart-corners::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--accent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chart-corners::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.chart-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+/* marcador em losango da linha do tempo */
+.log-marker {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--accent);
+  background: var(--background);
+  transform: rotate(45deg);
+}
+
+/* rosa dos ventos: gira com o scroll onde houver suporte */
+.rose-spin {
+  animation: rose-spin 240s linear infinite;
+}
+
+@supports (animation-timeline: scroll()) {
+  .rose-spin {
+    animation: rose-spin linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes rose-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rose-spin {
+    animation: none;
+  }
+}
+
+/* ---------- Seções de tela cheia ----------
+   Cada seção ocupa a tela; o topo reserva o espaço do cabeçalho fixo.
+   No desktop, a troca entre seções é animada pelo SnapScroll (duração fixa);
+   em telas de toque, usa o scroll-snap nativo abaixo.
+   Seções mais altas que a tela continuam roláveis normalmente. */
+.snap-section {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding-top: calc(var(--header-h) + 2.5rem);
+  padding-bottom: 2.5rem;
+}
+
+@media (pointer: coarse) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+
+  .snap-section {
+    scroll-snap-align: start;
+  }
+
+  footer {
+    scroll-snap-align: end;
+  }
+}
+
+/* Transição entre seções: enquanto o scroll leva de uma seção à outra,
+   o conteúdo que sai se dissolve para cima e o que entra surge de baixo.
+   Usa scroll-driven animations; sem suporte, o conteúdo só fica visível. */
+@keyframes snap-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.99);
+  }
+}
+
+@keyframes snap-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2rem) scale(0.99);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .snap-reveal {
+      animation:
+        snap-in ease-out both,
+        snap-out ease-in forwards;
+      animation-timeline: view(block var(--header-h) 0), view(block var(--header-h) 0);
+      animation-range:
+        entry 20% entry 100%,
+        exit 0% exit 80%;
+    }
+  }
+}
+
+/* Diário de bordo: troca de página */
+@keyframes log-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.log-page-enter {
+  animation: log-page-in 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-page-enter {
+    animation: none;
+  }
+}
+
+/* ---------- Skeletons ----------
+   .skeleton: bloco sólido com brilho passando (loading.tsx).
+   .skeleton-overlay: só o brilho, sobre a miniatura borrada da foto. */
+.skeleton,
+.skeleton-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton {
+  background-color: rgb(16 32 48 / 0.7);
+}
+
+.skeleton-overlay {
+  background-color: rgb(11 22 32 / 0.35);
+}
+
+.skeleton::after,
+.skeleton-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(232 223 204 / 0.08), transparent);
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .skeleton-overlay::after {
+    animation: none;
+  }
+}
